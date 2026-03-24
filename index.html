@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BODMAS Bus Jam – Learn & Play</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Animated background blobs -->
+  <div class="bg-shapes" aria-hidden="true"></div>
+
+  <!-- ════════════════════ TUTORIAL MODAL ══════════════════════ -->
+  <div id="tutorialModal" class="modal" hidden role="dialog" aria-modal="true" aria-label="How to play">
+    <div class="modal-card tutorial-card">
+      <div class="tut-header">
+        <h2>🚌 How to Play – BODMAS Bus Jam</h2>
+        <button id="tutorialCloseBtn" class="ghost close-x" aria-label="Close tutorial">✕</button>
+      </div>
+
+      <!-- Slide 1 -->
+      <div class="tutorial-slide" hidden>
+        <div class="tut-emoji-hero">📐</div>
+        <h3>What is BODMAS?</h3>
+        <p>BODMAS tells you the <strong>order</strong> in which to solve parts of a maths expression.</p>
+        <div class="tut-rule-grid">
+          <span class="bodmas-B tut-badge">B – Brackets</span>
+          <span class="bodmas-O tut-badge">O – Orders (^)</span>
+          <span class="bodmas-D tut-badge">D – Division ÷</span>
+          <span class="bodmas-M tut-badge">M – Multiplication ×</span>
+          <span class="bodmas-A tut-badge">A – Addition +</span>
+          <span class="bodmas-S tut-badge">S – Subtraction −</span>
+        </div>
+        <p class="tut-note">⚡ ÷ and × are <em>equal priority</em> — go <strong>left to right</strong>.<br>
+           ⚡ + and − are <em>equal priority</em> — go <strong>left to right</strong>.</p>
+      </div>
+
+      <!-- Slide 2 -->
+      <div class="tutorial-slide" hidden>
+        <div class="tut-emoji-hero">🎮</div>
+        <h3>Game Rules</h3>
+        <ol class="tut-list">
+          <li>You see a maths expression at the top.</li>
+          <li>Operator buses appear in the depot below — one bus per operator.</li>
+          <li>Click the bus whose operator should be solved <strong>next</strong> according to BODMAS.</li>
+          <li>Correct? The bus drives off and the expression updates. Wrong? You lose a ❤️.</li>
+          <li>Solve all expressions to progress through 5 levels!</li>
+        </ol>
+      </div>
+
+      <!-- Slide 3 -->
+      <div class="tutorial-slide" hidden>
+        <div class="tut-emoji-hero">💡</div>
+        <h3>Example</h3>
+        <p>Expression: <strong class="expr-ex">6 + 2 × 4 − 1</strong></p>
+        <ol class="tut-list">
+          <li>No brackets, no orders.</li>
+          <li>× comes before + and − → click the <span class="bodmas-M tut-badge-sm">× bus</span></li>
+          <li>Expression becomes <strong>6 + 8 − 1</strong></li>
+          <li>+ comes before − at same level but + is <em>leftmost</em> → click <span class="bodmas-A tut-badge-sm">+ bus</span></li>
+          <li>Expression becomes <strong>14 − 1 = 13</strong> ✅</li>
+        </ol>
+      </div>
+
+      <!-- Slide 4 -->
+      <div class="tutorial-slide" hidden>
+        <div class="tut-emoji-hero">🏆</div>
+        <h3>Tips & Scoring</h3>
+        <ul class="tut-list">
+          <li>Each correct pick = <strong>+20 pts</strong> (more in higher levels).</li>
+          <li>Wrong pick = <strong>−10 pts</strong> and <strong>lose a ❤️</strong>.</li>
+          <li>Build a <strong>streak</strong> (3+ correct in a row) for <strong>bonus points!</strong></li>
+          <li>Use the <strong>💡 Hint</strong> button if stuck (small point penalty).</li>
+          <li>Finish all 5 levels to win! ❤️s carry forward.</li>
+        </ul>
+      </div>
+
+      <div class="tut-footer">
+        <div class="tut-dots">
+          <button class="tut-dot active" aria-label="Slide 1"></button>
+          <button class="tut-dot" aria-label="Slide 2"></button>
+          <button class="tut-dot" aria-label="Slide 3"></button>
+          <button class="tut-dot" aria-label="Slide 4"></button>
+        </div>
+        <div class="tut-nav">
+          <button id="tutorialPrevBtn" class="ghost" disabled>← Back</button>
+          <span id="tutorialPage" class="tut-pg">1 / 4</span>
+          <button id="tutorialNextBtn">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ MAIN GAME ══════════════════════ -->
+  <main class="game-shell">
+
+    <!-- Top bar -->
+    <header class="topbar card">
+      <div class="title-wrap">
+        <h1>🚌 BODMAS Bus Jam</h1>
+        <p>Dispatch operator buses in the correct BODMAS order!</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="tutorialShowBtn" class="ghost" onclick="showTutorial()">📖 How to Play</button>
+        <a class="leaderboard-link" href="leaderboard.html" target="_blank" rel="noopener">🏆 Leaderboard</a>
+      </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div id="progressBar" class="progress-bar-wrap" aria-label="Game progress">
+      <div id="progressFill" class="progress-bar-fill">0%</div>
+    </div>
+
+    <!-- Setup -->
+    <section class="setup-panel card">
+      <label for="playerName">Player Name</label>
+      <input id="playerName" type="text" maxlength="20" placeholder="Enter your name" autocomplete="off">
+      <button id="startBtn" type="button">▶ Start Game</button>
+      <button id="restartBtn" type="button" class="ghost" disabled>🔄 Restart</button>
+      <p id="setupMessage" class="muted" aria-live="polite"></p>
+    </section>
+
+    <!-- DB status (shown only on PHP error) -->
+    <section id="dbStatusPanel" class="db-status card" hidden aria-live="polite">
+      <h2>⚠️ Database Status</h2>
+      <p id="dbStatusMessage" class="status-text">No errors.</p>
+      <ul class="db-checklist">
+        <li>Start Apache &amp; MySQL in XAMPP.</li>
+        <li>Database: <strong>bodmas_game</strong></li>
+        <li>Table: <strong>bodmas_scores</strong></li>
+        <li>User: <strong>root</strong> / empty password</li>
+      </ul>
+    </section>
+
+    <!-- HUD -->
+    <section class="hud card" aria-label="Game status">
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <strong id="scoreValue">0</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Lives</span>
+        <strong id="livesValue">❤️❤️❤️🖤🖤</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Level</span>
+        <strong id="levelValue">1</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Expression</span>
+        <strong id="expressionCount">0 / 0</strong>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Streak</span>
+        <strong id="streakValue">0×</strong>
+      </div>
+    </section>
+
+    <!-- Local leaderboard -->
+    <section class="local-board card" aria-label="Local leaderboard">
+      <h2>🏅 Quick Leaderboard <span class="muted small">(this browser)</span></h2>
+      <ol id="localLeaderboard" class="local-board-list">
+        <li>No local scores yet — finish a game to appear here.</li>
+      </ol>
+    </section>
+
+    <!-- BODMAS Legend -->
+    <section class="legend card" aria-label="BODMAS legend">
+      <h2>📋 BODMAS Reference</h2>
+      <div class="legend-grid">
+        <div class="legend-item bodmas-B">B – Brackets ( )</div>
+        <div class="legend-item bodmas-O">O – Orders  ^</div>
+        <div class="legend-item bodmas-D">D – Division ÷</div>
+        <div class="legend-item bodmas-M">M – Multiplication ×</div>
+        <div class="legend-item bodmas-A">A – Addition +</div>
+        <div class="legend-item bodmas-S">S – Subtraction −</div>
+        <div class="legend-item bodmas-N">Numbers</div>
+      </div>
+      <p class="muted small" style="margin-top:0.4rem">÷ &amp; × have equal priority → left to right &nbsp;|&nbsp; + &amp; − have equal priority → left to right</p>
+    </section>
+
+    <!-- Play area -->
+    <section class="play-area card" aria-label="Game play area">
+      <div class="play-area-header">
+        <div>
+          <h2 id="levelTitle">Level 1 – Easy Route</h2>
+          <p id="levelTip" class="level-tip">💡 Work left to right for + and −.</p>
+        </div>
+        <button id="hintBtn" type="button" class="ghost hint-btn" title="Highlight the correct next bus (−5 pts)">💡 Hint</button>
+      </div>
+
+      <p id="currentExpressionText" class="expression-text">Press Start Game to begin.</p>
+
+      <!-- Rule badge -->
+      <div id="ruleBadge" class="rule-badge" hidden>
+        <span class="rule-badge-icon">📚</span>
+        <span id="ruleBadgeText">BODMAS rule shown here.</span>
+      </div>
+
+      <!-- Road -->
+      <div class="road" id="road">
+        <div class="lane-label">🚦 Expression Road</div>
+        <div id="roadObstacles" class="road-obstacles" aria-hidden="true"></div>
+        <div class="road-gate" aria-hidden="true">EXIT<br>GATE</div>
+        <div id="expressionLane" class="expression-lane" aria-live="polite"></div>
+      </div>
+
+      <!-- Operator bus depot -->
+      <div id="operatorDepot" class="operator-depot" aria-label="Operator bus depot">
+        <div class="depot-title">🚌 Operator Bus Depot — click the right bus!</div>
+        <div class="op-lane-row" data-op-lane="1">
+          <span class="op-lane-tag">Lane 1</span>
+          <div class="op-lane-buses" data-op-buses="1"></div>
+        </div>
+        <div class="op-lane-row" data-op-lane="2">
+          <span class="op-lane-tag">Lane 2</span>
+          <div class="op-lane-buses" data-op-buses="2"></div>
+        </div>
+        <div class="op-lane-row" data-op-lane="3">
+          <span class="op-lane-tag">Lane 3</span>
+          <div class="op-lane-buses" data-op-buses="3"></div>
+        </div>
+      </div>
+
+      <!-- Drag dispatch zone -->
+      <div id="dispatchZone" class="dispatch-zone" aria-label="Drag a bus here or just click it">
+        🚏 Or drag an operator bus here to dispatch it
+      </div>
+
+      <!-- Feedback -->
+      <div class="feedback-row">
+        <p id="statusMessage" class="status status-ok" aria-live="polite">Waiting to start.</p>
+        <button id="nextExpressionBtn" type="button" class="next-btn" hidden>Next Expression →</button>
+      </div>
+
+      <!-- Steps panel -->
+      <div id="stepsPanel" class="steps-panel" aria-label="Solution steps">
+        <p class="steps-heading">Solve steps will appear here as you play.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ════════════ END GAME MODAL ════════════ -->
+  <div id="endModal" class="modal" hidden role="dialog" aria-modal="true">
+    <div class="modal-card end-card">
+      <h2 id="endTitle">Game Over</h2>
+      <p id="endSummary"></p>
+      <div class="end-btn-row">
+        <button id="submitScoreBtn" type="button">☁️ Submit to Leaderboard</button>
+        <button id="saveLocalBtn" type="button" class="ghost">💾 Save Locally</button>
+        <button id="closeModalBtn" type="button" class="ghost">✕ Close</button>
+      </div>
+      <p id="submitMessage" class="muted" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <script src="game.js" defer></script>
+</body>
+</html>

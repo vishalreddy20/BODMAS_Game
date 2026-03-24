@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BODMAS Bus Jam – Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #e8f4fd;
+      --bg2: #fef9e7;
+      --accent: #6c63ff;
+      --gold: #f59e0b;
+      --silver: #94a3b8;
+      --bronze: #b45309;
+      --ink: #1a1a2e;
+      --ink2: #475569;
+      --card: #ffffffee;
+      --border: #e2e8f0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(145deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+      color: var(--ink);
+      padding: 2rem 1rem;
+    }
+
+    .bg-shapes {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse at 12% 18%, #c7d2fe55 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 10%, #fde68a44 0%, transparent 40%),
+        radial-gradient(ellipse at 60% 82%, #bbf7d044 0%, transparent 40%);
+    }
+
+    .shell {
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .header h1 {
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent), #3a86ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      color: var(--ink2);
+      margin-top: 0.4rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    /* Back link */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: linear-gradient(135deg, #6c63ff, #8f5cf6);
+      color: #fff;
+      font-weight: 800;
+      border-radius: 12px;
+      padding: 0.55rem 1.1rem;
+      text-decoration: none;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+      transition: transform 0.14s, filter 0.14s;
+      box-shadow: 0 4px 14px #6c63ff33;
+    }
+    .back-link:hover { transform: translateY(-2px); filter: brightness(1.1); }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.7rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 2px solid #fff;
+      border-radius: 16px;
+      padding: 0.9rem;
+      text-align: center;
+      box-shadow: 0 8px 24px #00000012;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink2);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    /* Podium */
+    .podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 2rem;
+      height: 200px;
+    }
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .podium-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-align: center;
+      max-width: 90px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .podium-score {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink2);
+    }
+    .podium-medal { font-size: 1.5rem; }
+    .podium-block {
+      border-radius: 14px 14px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #fff;
+      width: 100px;
+      box-shadow: 0 -4px 16px #00000020;
+    }
+    .podium-block.gold   { background: linear-gradient(180deg, #f59e0b, #d97706); height: 120px; }
+    .podium-block.silver { background: linear-gradient(180deg, #94a3b8, #64748b); height: 90px; }
+    .podium-block.bronze { background: linear-gradient(180deg, #cd7c3a, #92400e); height: 70px; }
+
+    /* Leaderboard table */
+    .lb-card {
+      background: var(--card);
+      border: 2px solid #fff;
+      border-radius: 20px;
+      box-shadow: 0 12px 40px #00000014;
+      overflow: hidden;
+    }
+    .lb-head {
+      display: grid;
+      grid-template-columns: 60px 1fr 100px 80px 80px;
+      background: linear-gradient(90deg, var(--accent), #3a86ff);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.65rem 1rem;
+    }
+    .lb-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 100px 80px 80px;
+      padding: 0.7rem 1rem;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      animation: slideIn 0.3s ease both;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover { background: #f8faff; }
+    .lb-row.rank-1 { background: #fffbeb; }
+    .lb-row.rank-2 { background: #f8fafc; }
+    .lb-row.rank-3 { background: #fdf6ee; }
+
+    .rank {
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-align: center;
+    }
+    .rank.gold   { color: var(--gold); }
+    .rank.silver { color: var(--silver); }
+    .rank.bronze { color: var(--bronze); }
+    .rank.other  { color: var(--ink2); font-size: 0.9rem; }
+
+    .player-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .score-val {
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--accent);
+      text-align: center;
+    }
+    .level-val {
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink2);
+    }
+    .date-val {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--ink2);
+      font-weight: 600;
+    }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--ink2);
+    }
+    .empty .empty-icon { font-size: 3.5rem; margin-bottom: 0.8rem; }
+    .empty h3 { font-size: 1.15rem; margin-bottom: 0.4rem; }
+    .empty p { font-size: 0.9rem; }
+
+    /* Action buttons */
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: none;
+      border-radius: 12px;
+      padding: 0.6rem 1.1rem;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.14s, filter 0.14s;
+    }
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+    .btn-primary { background: linear-gradient(135deg, #6c63ff, #8f5cf6); color: #fff; box-shadow: 0 4px 14px #6c63ff33; }
+    .btn-danger  { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 4px 14px #ef444433; }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; box-shadow: 0 4px 14px #16a34a33; }
+
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--ink2);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 540px) {
+      .lb-head, .lb-row { grid-template-columns: 48px 1fr 80px 60px; }
+      .lb-head .col-date, .lb-row .date-val { display: none; }
+      .podium { height: 170px; }
+      .podium-block { width: 80px; }
+      .stats-bar { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes"></div>
+
+  <div class="shell">
+    <a class="back-link" href="index.html">← Back to Game</a>
+
+    <div class="header">
+      <h1>🏆 Leaderboard</h1>
+      <p>BODMAS Bus Jam — Top Scores</p>
+    </div>
+
+    <!-- Stats summary -->
+    <div class="stats-bar" id="statsBar">
+      <div class="stat-card">
+        <span class="stat-label">Players</span>
+        <span class="stat-value" id="statPlayers">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Top Score</span>
+        <span class="stat-value" id="statTop">—</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Avg Score</span>
+        <span class="stat-value" id="statAvg">—</span>
+      </div>
+    </div>
+
+    <!-- Podium (top 3) -->
+    <div class="podium" id="podium" hidden></div>
+
+    <!-- Table -->
+    <div class="lb-card">
+      <div class="lb-head" id="lbHead" hidden>
+        <span>Rank</span>
+        <span>Player</span>
+        <span style="text-align:center">Score</span>
+        <span style="text-align:center">Level</span>
+        <span class="col-date" style="text-align:right">Date</span>
+      </div>
+      <div id="lbBody"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="location.href='index.html'">▶ Play Game</button>
+      <button class="btn btn-success" onclick="exportCSV()">⬇ Download CSV</button>
+      <button class="btn btn-danger" onclick="clearScores()">🗑 Clear Scores</button>
+    </div>
+
+    <div class="footer">Scores are saved in this browser's local storage.<br>
+      Use a PHP server (XAMPP) to save scores globally across devices.</div>
+  </div>
+
+  <script>
+    const KEY = "bodmas_local_scores";
+
+    function getScores() {
+      try {
+        const d = JSON.parse(localStorage.getItem(KEY));
+        return Array.isArray(d) ? d : [];
+      } catch { return []; }
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return isNaN(d) ? "—" : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "2-digit" });
+    }
+
+    function rankEmoji(i) {
+      return ["🥇", "🥈", "🥉"][i] ?? `#${i + 1}`;
+    }
+    function rankClass(i) {
+      return ["gold", "silver", "bronze"][i] ?? "other";
+    }
+
+    function render() {
+      const scores = getScores().slice(0, 20);
+
+      // Stats
+      document.getElementById("statPlayers").textContent = scores.length;
+      document.getElementById("statTop").textContent = scores.length ? scores[0].score : 0;
+      const avg = scores.length ? Math.round(scores.reduce((s, r) => s + Number(r.score), 0) / scores.length) : 0;
+      document.getElementById("statAvg").textContent = avg;
+
+      // Empty state
+      const body = document.getElementById("lbBody");
+      if (!scores.length) {
+        body.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">🚌</div>
+            <h3>No scores yet!</h3>
+            <p>Play a game and save your score to appear here.</p>
+          </div>`;
+        document.getElementById("podium").hidden = true;
+        document.getElementById("lbHead").hidden = true;
+        return;
+      }
+
+      document.getElementById("lbHead").hidden = false;
+
+      // Podium (top 3)
+      const top3 = scores.slice(0, 3);
+      const podiumOrder = top3.length >= 3 ? [1, 0, 2] : top3.length === 2 ? [1, 0] : [0];
+      const podiumClasses = ["gold", "silver", "bronze"];
+      const podiumEl = document.getElementById("podium");
+      podiumEl.hidden = false;
+      podiumEl.innerHTML = podiumOrder.map(idx => {
+        if (!top3[idx]) return "";
+        const e = top3[idx];
+        const cls = podiumClasses[idx];
+        return `
+          <div class="podium-slot">
+            <span class="podium-medal">${rankEmoji(idx)}</span>
+            <span class="podium-name">${escHtml(e.name)}</span>
+            <span class="podium-score">${e.score} pts</span>
+            <div class="podium-block ${cls}">${idx + 1}</div>
+          </div>`;
+      }).join("");
+
+      // Table rows
+      body.innerHTML = scores.map((e, i) => `
+        <div class="lb-row rank-${i + 1}" style="animation-delay:${i * 0.04}s">
+          <div class="rank ${rankClass(i)}">${rankEmoji(i)}</div>
+          <div class="player-name">${escHtml(e.name)}</div>
+          <div class="score-val">${e.score}</div>
+          <div class="level-val">Lv ${e.level}</div>
+          <div class="date-val">${formatDate(e.createdAt)}</div>
+        </div>`).join("");
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function clearScores() {
+      if (confirm("Clear all local scores? This cannot be undone.")) {
+        localStorage.removeItem(KEY);
+        render();
+      }
+    }
+
+    function exportCSV() {
+      const scores = getScores();
+      if (!scores.length) { alert("No scores to export."); return; }
+      const header = "Rank,Player,Score,Level,Date";
+      const rows = scores.map((e, i) =>
+        `${i + 1},"${String(e.name).replace(/"/g,'""')}",${e.score},${e.level},"${formatDate(e.createdAt)}"`
+      );
+      // \ufeff = UTF-8 BOM — required for Excel to open CSV correctly
+      const csv = "\ufeff" + [header, ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "bodmas_leaderboard.csv";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    render();
+  </script>
+</body>
+</html>
